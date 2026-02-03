@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3 Months Anniversary - 3D Version</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;700&family=Caveat:wght@700&display=swap');
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Mali', cursive;
+            background: #fff5f7;
+            overflow: hidden;
+        }
+
+        /* --- หน้าเลือก (เหมือนเดิม) --- */
+        #selection-page {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            height: 100vh; text-align: center; background: #ffeef2; transition: 0.5s;
+        }
+        #yesBtn {
+            background: #ff4d6d; color: white; border: none; padding: 15px 40px;
+            border-radius: 50px; font-size: 1.5rem; cursor: pointer; transition: 0.2s; z-index: 100;
+        }
+        #noBtn { background: #888; color: white; border: none; padding: 15px 40px; border-radius: 50px; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- หน้าหลัก --- */
+        #main-page { display: none; justify-content: center; align-items: center; min-height: 100vh; }
+        .main-card {
+            background: white; padding: 40px; border-radius: 30px; text-align: center;
+            box-shadow: 0 20px 60px rgba(255, 77, 109, 0.2); width: 90%; max-width: 400px;
+        }
+
+        /* --- MODAL จดหมายเวอร์ชัน 3D --- */
+        .modal {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); width: 95%; max-width: 700px;
+            background: rgba(255, 255, 255, 0.98); border-radius: 40px;
+            padding: 40px; z-index: 1000; box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+            max-height: 90vh; overflow-y: auto; border: 2px solid #ffccd5;
+        }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 900; backdrop-filter: blur(8px); }
+
+        /* 3D Gallery Layout */
+        .gallery-3d {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 คอลัมน์ */
+            gap: 20px;
+            margin: 30px 0;
+            perspective: 1000px; /* เพิ่มมิติความลึก */
+            justify-items: center;
+        }
+
+        .photo-3d {
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 15px;
+            padding: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* เอฟเฟกต์ลอย 3D */
+        .photo-3d:hover {
+            transform: translateZ(50px) rotateX(10deg) rotateY(10deg);
+            box-shadow: 0 20px 40px rgba(255, 77, 109, 0.3);
+            z-index: 10;
+        }
+
+        .photo-3d img {
+            width: 100%; height: 100%; object-fit: cover; border-radius: 10px;
+        }
+
+        /* ตกแต่งข้อความพิมพ์ดีด */
+        #typing-text {
+            background: #fffafb; border-radius: 20px; padding: 25px;
+            border-left: 5px solid #ff4d6d; font-size: 1.1rem; color: #444;
+            line-height: 1.8; margin-top: 20px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .close-btn {
+            background: #ff4d6d; color: white; border: none; padding: 12px 35px;
+            border-radius: 50px; margin-top: 30px; cursor: pointer; font-size: 1.1rem;
+        }
+
+        /* หัวใจร่วงหล่น */
+        .falling-heart {
+            position: fixed; top: -50px; z-index: 999;
+            animation: fall linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="selection-page">
+        <h2>อ้วนรักเค้าม่ายยยย? 🥺</h2>
+        <div style="display:flex; gap:20px; align-items:center;">
+            <button id="yesBtn" onclick="startApp()">รักสิ ❤️</button>
+            <button id="noBtn" onclick="growYes()">ไม่รัก ❌</button>
+        </div>
+    </div>
+
+    <div id="main-page">
+        <div class="main-card">
+            <h1 style="color:#ff4d6d; font-family:'Caveat'; font-size:3.5rem; margin:0;">Happy 3-month anniversary, cutie 💖</h1>
+            <div id="timer" style="margin:20px 0; font-weight:bold; color:#ff4d6d; font-size:1.2rem;"></div>
+            <button onclick="openLetter()" style="background:#ff4d6d; color:white; border:none; padding:15px 30px; border-radius:50px; font-size:1.2rem; cursor:pointer; box-shadow:0 10px 20px rgba(255,77,109,0.3);">เปิดความลับของเรา 💌</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeLetter()"></div>
+    <div class="modal" id="modal">
+        <h2 style="text-align:center; color:#ff4d6d; font-family:'Caveat'; font-size:3rem;">To My Special One 💖</h2>
+        
+        <div class="gallery-3d">
+            <div class="photo-3d"><img src="https://i.postimg.cc/XYtPY0WM/23370acc-d937-4a58-9528-70779db3d904.jpg" alt="1"></div>
+            <div class="photo-3d"><img src="https://i.postimg.cc/sDN6TRvZ/68369101-d89c-4e53-8495-98bfd2aee597.jpg" alt="2"></div>
+            <div class="photo-3d"><img src="https://i.postimg.cc/P5D4Kpg6/4fde0205-fbcd-4013-94c6-d6099e8ca6a8.jpg" alt="3"></div>
+            <div class="photo-3d"><img src="https://i.postimg.cc/vTjrtb3G/f1263776-7d2a-43c2-b2e2-ab58aa19af70.jpg" alt="4"></div>
+            <div class="photo-3d"><img src="https://i.postimg.cc/VNRXHjDZ/7fbab9fa-b362-46b5-a2ad-d3c56b53e559.jpg" alt="5"></div>
+            <div class="photo-3d"><img src="https://i.postimg.cc/qvHnJmFh/dcafb89d-f5ae-4a84-92c0-c8e7daf0e1ba.jpg" alt="6"></div>
+        </div>
+
+        <div id="typing-text"></div>
+        
+        <center><button class="close-btn" onclick="closeLetter()">❤️ เค้ารักมี่ที่สุดในโลก ❤️</button></center>
+    </div>
+
+    <script>
+        let ySize = 1.5;
+        function growYes() {
+            ySize += 0.6;
+            const y = document.getElementById('yesBtn');
+            y.style.fontSize = ySize + 'rem';
+            if(ySize > 10) { y.style.position='fixed'; y.style.inset='0'; y.style.borderRadius='0'; }
+        }
+
+        function startApp() {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            document.getElementById('selection-page').style.display = 'none';
+            document.getElementById('main-page').style.display = 'flex';
+            setInterval(createHeart, 400);
+        }
+
+        const start = new Date(2025, 10, 4); // 4 พ.ย. 2025
+        function updateTime() {
+            const diff = new Date() - start;
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff / 3600000) % 24);
+            const m = Math.floor((diff / 60000) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+            document.getElementById('timer').innerText = `${d} วัน ${h} ชม. ${m} นาที ${s} วิ`;
+        }
+        setInterval(updateTime, 1000);
+
+        function createHeart() {
+            const h = document.createElement('div');
+            h.innerHTML = '❤️'; h.className = 'falling-heart';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = Math.random() * 20 + 20 + 'px';
+            h.style.animationDuration = Math.random() * 3 + 3 + 's';
+            h.style.opacity = Math.random();
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 6000);
+        }
+
+        const loveMsg = "❤️ สุขสันต์วันครบรอบ 3 เดือนนะ คนเก่งของผม ❤️ \nอย่างแรกเลย ขอบคุณที่เข้ามาในชีวิตของผมนะครับ ผมมีความสุขมากเลย อยากรักมี่แบบนี้ไปนานแสนนาน  \nขอบคุณที่อดทนกับเค้า และขอโทษถ้าบางทีเค้าอาจจะดูไม่ใส่ใจมี่  \nสัญญาว่าจะรักและดูแลมี่ให้ดีขึ้นในทุกๆวัน มี่ทำให้ผมเป็นคนที่ดีขึ้นมากเลยนะครับ มีไฟในการใช้ชีวิต มีเป้าหมายเป็นคุณ มีคุณอยู๋ในนั้นเสมอ  \nอยู่กับเค้านานๆนะอ้วน เค้าขาดอ้วนไม่ได้แล้ว รักที่สุดเลยนะเจ้าความรักของเค้า ✨💖";
+        
+        function openLetter() {
+            document.getElementById('modal').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+            let i = 0;
+            const target = document.getElementById('typing-text');
+            target.innerHTML = "";
+            function type() {
+                if (i < loveMsg.length) {
+                    target.innerHTML += loveMsg.charAt(i) === "\n" ? "<br>" : loveMsg.charAt(i);
+                    i++; setTimeout(type, 50);
+                }
+            }
+            type();
+        }
+
+        function closeLetter() {
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
